@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cTrader OAuth Callback</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .code-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>cTrader OAuth Callback</h1>
+        
+        <div id="content">
+            <p>Processing authorization...</p>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const error = urlParams.get('error');
+        
+        const contentDiv = document.getElementById('content');
+        
+        if (error) {
+            contentDiv.innerHTML = `
+                <div class="error">
+                    <h2>❌ Authorization Failed</h2>
+                    <p>Error: ${error}</p>
+                    <p>Please try the authorization process again.</p>
+                </div>
+            `;
+        } else if (code) {
+            contentDiv.innerHTML = `
+                <div class="success">
+                    <h2>✅ Authorization Successful!</h2>
+                    <p>Your authorization code has been received.</p>
+                    
+                    <div class="instructions">
+                        <h3>Next Steps:</h3>
+                        <ol>
+                            <li>Copy the authorization code below</li>
+                            <li>Paste it into your terminal/script</li>
+                            <li>Complete the token exchange process</li>
+                        </ol>
+                    </div>
+                    
+                    <h3>Authorization Code:</h3>
+                    <div class="code-box" id="authCode">${code}</div>
+                    
+                    <button onclick="copyCode()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                        Copy Code
+                    </button>
+                </div>
+            `;
+        } else {
+            contentDiv.innerHTML = `
+                <div class="error">
+                    <h2>❌ No Authorization Code</h2>
+                    <p>No authorization code found in the URL.</p>
+                    <p>Please make sure you're being redirected here from the cTrader authorization page.</p>
+                </div>
+            `;
+        }
+        
+        function copyCode() {
+            const codeElement = document.getElementById('authCode');
+            const textArea = document.createElement('textarea');
+            textArea.value = codeElement.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            const button = event.target;
+            button.textContent = 'Copied!';
+            button.style.background = '#28a745';
+            
+            setTimeout(() => {
+                button.textContent = 'Copy Code';
+                button.style.background = '#007bff';
+            }, 2000);
+        }
+    </script>
+</body>
+</html> 
